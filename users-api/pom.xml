@@ -74,6 +74,17 @@
       <version>5.11.0</version>
       <scope>test</scope>
     </dependency>
+
+    <!-- OpenAPI contract validation for integration tests.
+         The integration suite uses java.net.http.HttpClient (not REST Assured), so we use the
+         framework-agnostic -core module and drive OpenApiInteractionValidator manually via
+         SimpleRequest/SimpleResponse. See integration/ContractValidator.java. -->
+    <dependency>
+      <groupId>com.atlassian.oai</groupId>
+      <artifactId>swagger-request-validator-core</artifactId>
+      <version>2.40.0</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -125,10 +136,52 @@
           <!-- Mockito 5.11 trae Byte Buddy con soporte oficial hasta Java 22.
                Esta bandera le permite instrumentar clases cuando las pruebas corren en un JDK mas nuevo (ej. 25). -->
           <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+          <!-- Surefire runs only unit tests (*Test.java); integration tests (*IT.java)
+               are excluded here and run only under the "integration" profile via failsafe. -->
+          <excludes>
+            <exclude>**/*IT.java</exclude>
+          </excludes>
         </configuration>
       </plugin>
 
     </plugins>
   </build>
+
+  <profiles>
+    <!-- Integration test profile: runs *IT.java integration tests via failsafe.
+         Activate with: mvn verify -Pintegration
+         Unit tests (*Test.java) still run via surefire as part of this profile's test phase. -->
+    <profile>
+      <id>integration</id>
+      <build>
+        <plugins>
+
+          <!-- Failsafe: runs integration tests (*IT.java) -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <version>3.3.1</version>
+            <configuration>
+              <useModulePath>false</useModulePath>
+              <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+              <includes>
+                <include>**/*IT.java</include>
+              </includes>
+            </configuration>
+            <executions>
+              <execution>
+                <id>integration-tests</id>
+                <goals>
+                  <goal>integration-test</goal>
+                  <goal>verify</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 
 </project>

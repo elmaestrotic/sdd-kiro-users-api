@@ -83,11 +83,11 @@ Implement a serverless Users API on AWS Lambda (Java 21) backed by Amazon Cognit
 
 - [x] 27. Unit test each handler — src/test/java/com/example/usersapi/handler/ CreateUserHandlerTest.java (201+Location+X-Request-Id, 400 null/malformed, 409, 500), GetUserHandlerTest.java (200, 400 bad UUID, 404), UpdateUserHandlerTest.java (200 owner/admin, 403, 404, 409, 400 empty + cognito:groups JSON parse), DeleteUserHandlerTest.java (204 owner/admin, 403, 404); mock UserService; build APIGatewayV2HTTPEvent fixtures
 
-- [ ] 28. Set up integration test infrastructure — add Maven profile integration to pom.xml; create samconfig.toml for LocalStack test env (--endpoint-url http://localhost:4566); add docker-compose.yml starting LocalStack with SERVICES=cognito-idp,lambda,apigateway; write README.md documenting setup
+- [x] 28. Set up integration test infrastructure — add Maven profile integration to pom.xml; create samconfig.toml for LocalStack test env (--endpoint-url http://localhost:4566); add docker-compose.yml starting LocalStack with SERVICES=cognito-idp,lambda,apigateway; write README.md documenting setup
 
-- [ ] 29. Write integration tests — src/test/java/com/example/usersapi/integration/ CreateUserIT.java, GetUserIT.java, UpdateUserIT.java, DeleteUserIT.java; use REST Assured or HttpClient; cover POST (201/400/409), GET (200/401/404/400), PUT (200/403/401/404/409), DELETE (204/403/401/404); assert Content-Type, Location, X-Request-Id headers; clean up via AdminDeleteUser after each test
+- [x] 29. Write integration tests — src/test/java/com/example/usersapi/integration/ CreateUserIT.java, GetUserIT.java, UpdateUserIT.java, DeleteUserIT.java; use REST Assured or HttpClient; cover POST (201/400/409), GET (200/401/404/400), PUT (200/403/401/404/409), DELETE (204/403/401/404); assert Content-Type, Location, X-Request-Id headers; clean up via AdminDeleteUser after each test
 
-- [ ] 30. Add OpenAPI contract validation — add swagger-request-validator-restassured dependency; wrap HTTP client in each integration test with validator pointing to docs/openapi.yaml; assert every request/response conforms to spec
+- [x] 30. Add OpenAPI contract validation — add swagger-request-validator-restassured dependency; wrap HTTP client in each integration test with validator pointing to docs/openapi.yaml; assert every request/response conforms to spec
 
 ## Notes
 

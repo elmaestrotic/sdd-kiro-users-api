@@ -430,6 +430,16 @@
         "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
         "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
         "timestamp": 1796658987582
+      },
+      {
+        "executionId": "f92fc3da-e250-49de-ab1f-eb2536ad4743",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796681448088
+      },
+      {
+        "executionId": "f92fc3da-e250-49de-ab1f-eb2536ad4743",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796681530785
       }
     ],
     "29. Write integration tests — src/test/java/com/example/usersapi/integration/ CreateUserIT.java, GetUserIT.java, UpdateUserIT.java, DeleteUserIT.java; use REST Assured or HttpClient; cover POST (201/400/409), GET (200/401/404/400), PUT (200/403/401/404/409), DELETE (204/403/401/404); assert Content-Type, Location, X-Request-Id headers; clean up via AdminDeleteUser after each test": [
@@ -437,6 +447,16 @@
         "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
         "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
         "timestamp": 1796658987724
+      },
+      {
+        "executionId": "f92fc3da-e250-49de-ab1f-eb2536ad4743",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796681534946
+      },
+      {
+        "executionId": "f92fc3da-e250-49de-ab1f-eb2536ad4743",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796681760884
       }
     ],
     "30. Add OpenAPI contract validation — add swagger-request-validator-restassured dependency; wrap HTTP client in each integration test with validator pointing to docs/openapi.yaml; assert every request/response conforms to spec": [
@@ -444,6 +464,16 @@
         "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
         "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
         "timestamp": 1796658987894
+      },
+      {
+        "executionId": "f92fc3da-e250-49de-ab1f-eb2536ad4743",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796681764269
+      },
+      {
+        "executionId": "f92fc3da-e250-49de-ab1f-eb2536ad4743",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796682231103
       }
     ],
     "13. Create UserRequestValidator — validator/UserRequestValidator.java (no framework dependency); validateCreate firstName 1-100 chars, lastName 1-100 chars, email RFC5322, password 8-16 chars with lowercase/uppercase/digit/special (see design.md D4); validateUpdate at least one field non-null; validateUserId UUID format; collect ALL violations before single throw": [
