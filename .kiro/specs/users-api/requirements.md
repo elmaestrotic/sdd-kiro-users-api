@@ -58,7 +58,9 @@ The source of truth for endpoint contracts is the OpenAPI 3.0.3 specification (`
 
 **2.1** WHEN an authenticated caller sends a `GET /users/{userId}` request with a valid UUID, THE SYSTEM SHALL return HTTP 200 with the matching `User` response body containing `id`, `firstName`, `lastName`, `email`, and `createdAt`.
 
-**2.2** WHEN a caller sends a `GET /users/{userId}` request without a JWT or with an invalid or expired JWT, THE SYSTEM SHALL return HTTP 401 with an `ErrorResponse` body where `status` is `401`, `error` is `"Unauthorized"`, and `message` states that a valid bearer token is required.
+**2.2** WHEN a caller sends a `GET /users/{userId}` request without a JWT or with an invalid or expired JWT, THE SYSTEM SHALL return HTTP 401 before the Lambda is invoked.
+
+> **Platform limitation (API Gateway HTTP API v2):** The JWT authorizer rejects the request and API Gateway returns the response directly, so the Lambda never runs and cannot shape the body. API Gateway HTTP API (`AWS::Serverless::HttpApi`) does **not** support `GatewayResponses` (that feature is exclusive to REST API, `AWS::Serverless::Api`). The 401 body is therefore the fixed API Gateway default `{"message":"Unauthorized"}` with `Content-Type: application/json`, which does **not** conform to the `ErrorResponse` schema. Clients must treat any `401` status as "unauthorized" based on the status code, not the body shape. Making the 401 body conform to `ErrorResponse` would require migrating to REST API or adding a Lambda authorizer — both out of scope for this version.
 
 **2.3** WHEN an authenticated caller sends a `GET /users/{userId}` request and no user exists in the User Pool with the given `userId`, THE SYSTEM SHALL return HTTP 404 with an `ErrorResponse` body where `status` is `404`, `error` is `"Not Found"`, and `message` states that no user was found with the provided ID.
 
@@ -72,7 +74,9 @@ The source of truth for endpoint contracts is the OpenAPI 3.0.3 specification (`
 
 **3.1** WHEN an authenticated caller sends a `PUT /users/{userId}` request with a valid `UpdateUserRequest` body containing at least one field, THE SYSTEM SHALL update the corresponding attributes of the user in the Cognito User Pool and return HTTP 200 with the updated `User` response body.
 
-**3.2** WHEN a caller sends a `PUT /users/{userId}` request without a JWT or with an invalid or expired JWT, THE SYSTEM SHALL return HTTP 401 with an `ErrorResponse` body where `status` is `401`, `error` is `"Unauthorized"`, and `message` states that a valid bearer token is required.
+**3.2** WHEN a caller sends a `PUT /users/{userId}` request without a JWT or with an invalid or expired JWT, THE SYSTEM SHALL return HTTP 401 before the Lambda is invoked.
+
+> **Platform limitation (API Gateway HTTP API v2):** Same as criterion 2.2 — API Gateway returns the fixed default `401` body `{"message":"Unauthorized"}`; HTTP API does not support `GatewayResponses`, so the body does not conform to `ErrorResponse`. Clients rely on the status code.
 
 **3.3** WHEN an authenticated caller sends a `PUT /users/{userId}` request and no user exists in the User Pool with the given `userId`, THE SYSTEM SHALL return HTTP 404 with an `ErrorResponse` body where `status` is `404`, `error` is `"Not Found"`, and `message` states that no user was found with the provided ID.
 
@@ -94,7 +98,9 @@ The source of truth for endpoint contracts is the OpenAPI 3.0.3 specification (`
 
 **4.1** WHEN an authenticated caller sends a `DELETE /users/{userId}` request with a valid UUID, THE SYSTEM SHALL permanently remove the user from the Cognito User Pool and return HTTP 204 with no response body.
 
-**4.2** WHEN a caller sends a `DELETE /users/{userId}` request without a JWT or with an invalid or expired JWT, THE SYSTEM SHALL return HTTP 401 with an `ErrorResponse` body where `status` is `401`, `error` is `"Unauthorized"`, and `message` states that a valid bearer token is required.
+**4.2** WHEN a caller sends a `DELETE /users/{userId}` request without a JWT or with an invalid or expired JWT, THE SYSTEM SHALL return HTTP 401 before the Lambda is invoked.
+
+> **Platform limitation (API Gateway HTTP API v2):** Same as criterion 2.2 — API Gateway returns the fixed default `401` body `{"message":"Unauthorized"}`; HTTP API does not support `GatewayResponses`, so the body does not conform to `ErrorResponse`. Clients rely on the status code.
 
 **4.3** WHEN an authenticated caller sends a `DELETE /users/{userId}` request and no user exists in the User Pool with the given `userId`, THE SYSTEM SHALL return HTTP 404 with an `ErrorResponse` body where `status` is `404`, `error` is `"Not Found"`, and `message` states that no user was found with the provided ID.
 
@@ -152,7 +158,9 @@ The source of truth for endpoint contracts is the OpenAPI 3.0.3 specification (`
 
 #### Acceptance Criteria
 
-**8.1** WHEN the system returns any HTTP 4xx response, THE SYSTEM SHALL include a JSON body conforming to `ErrorResponse` with integer `status`, string `error`, and string `message` fields.
+**8.1** WHEN a Lambda function returns any HTTP 4xx response (400, 403, 404, 409), THE SYSTEM SHALL include a JSON body conforming to `ErrorResponse` with integer `status`, string `error`, and string `message` fields.
+
+> **Exception — 401 from the JWT authorizer:** The `401 Unauthorized` responses described in criteria 2.2, 3.2, and 4.2 are produced by API Gateway (HTTP API v2) before any Lambda runs. API Gateway returns its fixed default body `{"message":"Unauthorized"}`, which does **not** conform to `ErrorResponse`. This is a known platform limitation of HTTP API (no `GatewayResponses` support) and is explicitly out of scope to remediate in this version. All error responses emitted *by the Lambda functions themselves* conform to `ErrorResponse`.
 
 **8.2** WHEN the system returns HTTP 400 due to field-level validation failures, THE SYSTEM SHALL include a JSON body conforming to `ValidationError`, which extends `ErrorResponse` with a `details` array where each element contains a `field` name and an `issue` description.
 

@@ -104,7 +104,7 @@ users-api/
 | `model` | Plain Java objects for request/response shapes matching the OpenAPI schemas | `User`, `CreateUserRequest`, `UpdateUserRequest`, `ErrorResponse`, `ErrorDetail` |
 | `exception` | Typed domain exceptions used across service and repository layers | `ApiException`, `ValidationException`, `ConflictException`, `NotFoundException`, `ForbiddenException` |
 | `validator` | Field-level validation logic against constraints from the OpenAPI spec | `UserRequestValidator` |
-| `util` | Shared utilities: JSON serialization and HTTP response construction | `ResponseBuilder`, `JsonMapper` |
+| `util` | Shared utilities: JSON serialization, HTTP response construction, and JWT claims extraction | `ResponseBuilder`, `JsonMapper`, `ClaimsParser` |
 
 ---
 
@@ -326,6 +326,32 @@ When a JWT authorizer validates an Access Token, API Gateway forwards the token 
 - `ForbiddenException` → 403 `ErrorResponse`
 - `NotFoundException` → 404 `ErrorResponse`
 
+### 3.5 JWT Claims Extraction (`ClaimsParser`)
+
+The `PUT` and `DeleteUserHandler` need the caller's `sub` and group membership from the
+JWT claims that API Gateway forwards in the event
+(`requestContext.authorizer.jwt.claims`). This extraction is factored into a dedicated
+utility, `com.example.usersapi.util.ClaimsParser`, rather than duplicated across handlers:
+
+- `claims(event)` — returns the claims map, or an empty map if the event carries no authorizer context (null-safe).
+- `callerSub(event)` — returns the `sub` claim, or `null` if absent.
+- `callerGroups(event)` — returns the `cognito:groups` claim parsed into a `List<String>`, or an empty list if absent.
+
+**`cognito:groups` parsing:** API Gateway serializes array claims as a string. Depending on
+the path it arrives either as valid JSON (`["admin","users"]`) or in API Gateway's own
+bracketed, space-separated form (`[admin users]`). `ClaimsParser.parseGroups` accepts both:
+it first attempts JSON deserialization, then falls back to stripping the brackets and
+splitting on whitespace/commas. This guards the owner/admin check (Requirement 12.3) against
+both serialization formats.
+
+> **Traceability note:** `ClaimsParser` was introduced during implementation (tasks 20 and 21)
+> as a refactor to remove duplicated claim-parsing logic from `UpdateUserHandler` and
+> `DeleteUserHandler`. It is covered by `ClaimsParserTest`. The test suite also includes
+> `EventFixtures` (test-only helper under `src/test/.../handler/`) that builds
+> `APIGatewayV2HTTPEvent` instances with configurable body, path parameters, and JWT claims,
+> used by the handler unit tests. Neither class changes the approved behavior; they are
+> documented here for full requirements-to-code traceability.
+
 ### Response Construction (`ResponseBuilder`)
 
 `ResponseBuilder` constructs `APIGatewayV2HTTPResponse` objects with the correct status code, `Content-Type: application/json` header, and serialized body:
@@ -527,20 +553,21 @@ This check runs **before** the existence check to avoid leaking information abou
 
 `GET /users/{userId}` has no owner/admin restriction (Requirement 12.4).
 
-### 401 Response Body
+### 401 Response Body — Platform Limitation (HTTP API v2)
 
-API Gateway's default 401 response body does not match the `ErrorResponse` schema. Configure a custom response in the SAM template:
+This API uses **API Gateway HTTP API** (`AWS::Serverless::HttpApi`, payload v2). When the `CognitoJwtAuthorizer` rejects a missing/invalid/expired token, API Gateway returns the `401` directly and the Lambda is never invoked, so the Lambda cannot shape the body.
 
-```yaml
-Auth:
-  Authorizers:
-    CognitoJwtAuthorizer:
-      ...
-  DefaultAuthorizer: CognitoJwtAuthorizer
-  UnauthorizedStatusCode: 401
-```
+**HTTP API does not support `GatewayResponses`.** The `GatewayResponses` resource and the `GatewayResponseDefault4XX` override are features of **REST API** (`AWS::Serverless::Api`) only. There is no supported mechanism on HTTP API to replace the authorizer's default 401 body. Consequently:
 
-Additionally, use an API Gateway response override (`GatewayResponseDefault4XX` or a custom `$default` integration response) to return a body matching the `ErrorResponse` schema.
+- The 401 body is the fixed API Gateway default: `{"message":"Unauthorized"}`, served with `Content-Type: application/json`.
+- This body does **not** conform to the `ErrorResponse` schema.
+- Clients MUST detect unauthorized access by the **HTTP 401 status code**, not by parsing the body.
+
+This is an accepted limitation for this version (see requirements 2.2, 3.2, 4.2, and the exception noted in 8.1). All error responses emitted by the Lambda functions themselves (400, 403, 404, 409) do conform to `ErrorResponse` / `ValidationError`.
+
+**Future options (out of scope):** to make the 401 body conform to `ErrorResponse`, either (a) migrate the API to REST API and configure `GatewayResponses`, or (b) replace the JWT authorizer with a Lambda authorizer that returns a custom denial payload. Both change the approved architecture and are deferred.
+
+> **Prior-design correction:** An earlier revision of this section suggested configuring `UnauthorizedStatusCode` plus a `GatewayResponseDefault4XX` override. That guidance was incorrect for HTTP API and has been removed; those constructs do not exist on HTTP API v2.
 
 ---
 

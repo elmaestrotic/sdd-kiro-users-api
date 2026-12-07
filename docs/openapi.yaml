@@ -350,15 +350,27 @@ components:
 
   responses:
     Unauthorized:
-      description: Missing or invalid JWT bearer token.
+      description: >
+        Missing or invalid JWT bearer token. This response is produced by API Gateway
+        (HTTP API v2) before the Lambda runs. PLATFORM LIMITATION: HTTP API does not
+        support GatewayResponses (a REST API feature), so the body cannot be customized
+        to match ErrorResponse. The body is the fixed API Gateway default
+        {"message":"Unauthorized"}. Clients MUST rely on the HTTP 401 status code, not
+        the body shape. All Lambda-emitted errors (400/403/404/409) do conform to
+        ErrorResponse.
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            type: object
+            description: >
+              Fixed API Gateway HTTP API default 401 payload. Does NOT conform to
+              ErrorResponse (see description above).
+            properties:
+              message:
+                type: string
+                example: Unauthorized
           example:
-            status: 401
-            error: Unauthorized
-            message: A valid bearer token is required to access this resource.
+            message: Unauthorized
 
     Forbidden:
       description: >

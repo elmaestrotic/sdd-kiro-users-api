@@ -61,10 +61,23 @@ Integration tests (`*IT.java`) run against LocalStack via the `integration` Mave
 2. Run the integration tests:
 
    ```bash
-   mvn verify -Pintegration
+   mvn verify -Pintegration -Dit.live=true
    ```
 
    This runs unit tests (surefire) and then integration tests (failsafe).
+
+   > **Important:** The integration tests are gated with
+   > `@EnabledIfSystemProperty(named = "it.live", matches = "true")`. Without the
+   > `-Dit.live=true` flag they are **skipped silently** and the build still passes
+   > green without validating anything against a live environment. You MUST pass
+   > `-Dit.live=true` **and** have LocalStack running (step 1) for the integration
+   > tests to actually execute.
+   >
+   > Admin-role scenarios additionally require a pre-provisioned user in the Cognito
+   > `admin` group, supplied via `-Dit.admin.email=<email> -Dit.admin.password=<pwd>`.
+   > The API base URL and Cognito endpoint default to LocalStack
+   > (`http://localhost:3000` and `http://localhost:4566`); override with
+   > `-Dapi.base.url=...` if needed.
 
 3. Stop LocalStack when done:
 

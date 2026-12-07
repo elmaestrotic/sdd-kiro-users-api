@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Minimal Log4j2 configuration for the Users API Lambda functions.
+
+  Uses the AWS Lambda Log4j2 appender (aws-lambda-java-log4j2), which routes log
+  events to the Lambda runtime / CloudWatch Logs. Root level is INFO; the SDK and
+  application loggers inherit it. Adjust per-package levels here if finer control
+  is needed without changing code.
+-->
+<Configuration status="WARN" packages="com.amazonaws.services.lambda.runtime.log4j2">
+  <Appenders>
+    <Lambda name="Lambda">
+      <PatternLayout pattern="%d{yyyy-MM-dd'T'HH:mm:ss.SSS'Z'} %X{AWSRequestId} %-5p %c{1} - %m%n"/>
+    </Lambda>
+  </Appenders>
+  <Loggers>
+    <Root level="INFO">
+      <AppenderRef ref="Lambda"/>
+    </Root>
+  </Loggers>
+</Configuration>
