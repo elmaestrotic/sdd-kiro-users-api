@@ -1,0 +1,385 @@
+openapi: 3.0.3
+info:
+  title: User Management API
+  version: 1.0.0
+  description: API for creating, retrieving, updating, and deleting users.
+  contact:
+    name: API Support
+    email: support@example.com
+
+servers:
+  - url: https://api.example.com/v1
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Users
+    description: Operations for managing user accounts.
+
+paths:
+  /users:
+    post:
+      summary: Create a new user
+      description: Creates a new user account. This endpoint is public and does not require authentication.
+      operationId: createUser
+      security: []
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+            example:
+              firstName: Jane
+              lastName: Doe
+              email: jane.doe@example.com
+              password: secureP@ss1
+      responses:
+        '201':
+          description: User created successfully.
+          headers:
+            Location:
+              description: URL of the newly created user.
+              schema:
+                type: string
+                format: uri
+              example: https://api.example.com/v1/users/d290f1ee-6c54-4b01-90e6-d701748f0851
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                firstName: Jane
+                lastName: Doe
+                email: jane.doe@example.com
+                createdAt: '2026-05-28T19:57:00+00:00'
+        '400':
+          description: Validation error — one or more fields are invalid or missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              example:
+                status: 400
+                error: Bad Request
+                message: Validation failed.
+                details:
+                  - field: email
+                    issue: must be a valid email address
+                  - field: password
+                    issue: must be between 8 and 16 characters
+        '409':
+          description: Conflict — a user with this email already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 409
+                error: Conflict
+                message: A user with this email address already exists.
+
+  /users/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+
+    get:
+      summary: Get user details by ID
+      description: Returns the details of a single user identified by their UUID.
+      operationId: getUserById
+      tags:
+        - Users
+      responses:
+        '200':
+          description: User found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                firstName: Jane
+                lastName: Doe
+                email: jane.doe@example.com
+                createdAt: '2026-05-28T19:57:00+00:00'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: Update user details by ID
+      description: >
+        Updates one or more fields of an existing user. Password cannot be changed
+        through this endpoint. Only the account owner (token sub == userId) or a
+        member of the Cognito group "admin" may perform this operation.
+      operationId: updateUserById
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+            example:
+              firstName: Janet
+              lastName: Doe
+              email: janet.doe@example.com
+      responses:
+        '200':
+          description: User updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: d290f1ee-6c54-4b01-90e6-d701748f0851
+                firstName: Janet
+                lastName: Doe
+                email: janet.doe@example.com
+                createdAt: '2026-05-28T19:57:00+00:00'
+        '400':
+          description: Validation error — one or more fields are invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              example:
+                status: 400
+                error: Bad Request
+                message: Validation failed.
+                details:
+                  - field: firstName
+                    issue: must be between 1 and 100 characters
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Conflict — a user with this email already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 409
+                error: Conflict
+                message: A user with this email address already exists.
+
+    delete:
+      summary: Delete a user by ID
+      description: >
+        Permanently deletes the user with the given UUID. Only the account owner
+        (token sub == userId) or a member of the Cognito group "admin" may perform
+        this operation.
+      operationId: deleteUserById
+      tags:
+        - Users
+      responses:
+        '204':
+          description: User deleted successfully. No content returned.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Cognito Access Token. The JWT authorizer in API Gateway validates the token
+        using the issuer URL and the client_id claim (Cognito Access Tokens do not
+        carry an aud claim).
+
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: The UUID of the user.
+      schema:
+        type: string
+        format: uuid
+      example: d290f1ee-6c54-4b01-90e6-d701748f0851
+
+  schemas:
+    User:
+      type: object
+      description: A user resource. The password field is never included in responses.
+      required:
+        - id
+        - firstName
+        - lastName
+        - email
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Server-generated unique identifier (maps to Cognito sub).
+          example: d290f1ee-6c54-4b01-90e6-d701748f0851
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Jane
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Doe
+        email:
+          type: string
+          format: email
+          description: Must be unique across all users.
+          example: jane.doe@example.com
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: ISO 8601 date-time with timezone information.
+          example: '2026-05-28T19:57:00+00:00'
+
+    CreateUserRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - email
+        - password
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Jane
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Doe
+        email:
+          type: string
+          format: email
+          example: jane.doe@example.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 16
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+\[\]{}|;:,.<>?]).{8,16}$'
+          description: >
+            Between 8 and 16 characters. Must contain at least one lowercase letter,
+            one uppercase letter, one digit, and one special character
+            (!@#$%^&*()-_=+[]{}|;:,.<>?).
+          example: secureP@ss1
+
+    UpdateUserRequest:
+      type: object
+      description: >
+        All fields are optional. At least one field must be provided.
+        Password cannot be updated through this endpoint.
+      minProperties: 1
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Janet
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Doe
+        email:
+          type: string
+          format: email
+          example: janet.doe@example.com
+
+    ErrorResponse:
+      type: object
+      required:
+        - status
+        - error
+        - message
+      properties:
+        status:
+          type: integer
+          example: 404
+        error:
+          type: string
+          example: Not Found
+        message:
+          type: string
+          example: The requested user does not exist.
+
+    ValidationError:
+      allOf:
+        - $ref: '#/components/schemas/ErrorResponse'
+        - type: object
+          required:
+            - details
+          properties:
+            details:
+              type: array
+              items:
+                type: object
+                required:
+                  - field
+                  - issue
+                properties:
+                  field:
+                    type: string
+                    example: email
+                  issue:
+                    type: string
+                    example: must be a valid email address
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid JWT bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 401
+            error: Unauthorized
+            message: A valid bearer token is required to access this resource.
+
+    Forbidden:
+      description: >
+        The caller is authenticated but is not the account owner and does not
+        belong to the Cognito group "admin".
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 403
+            error: Forbidden
+            message: You do not have permission to perform this action on the requested resource.
+
+    NotFound:
+      description: User not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: 404
+            error: Not Found
+            message: No user found with the provided ID.

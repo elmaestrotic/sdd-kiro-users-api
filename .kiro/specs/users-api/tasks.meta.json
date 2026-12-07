@@ -1,0 +1,462 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Verify Cognito User Pool configuration (no code deliverable — confirm UsernameAttributes=[email], custom:firstName/lastName as mutable attributes, password policy MinimumLength=8 with all char classes, AllowAdminCreateUserOnly=false; note Pool ID/ARN/ClientId/IssuerUrl for SAM template)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658979638
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658993682
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659007950
+      }
+    ],
+    "2. Initialize Maven project — create users-api/pom.xml with groupId com.example, artifactId users-api, version 1.0.0, Java 21 via maven-compiler-plugin, dependencies (aws-lambda-java-core, aws-lambda-java-events, software.amazon.awssdk:cognitoidentityprovider, jackson-databind, slf4j-api, aws-lambda-java-log4j2, junit-jupiter, mockito-core), maven-shade-plugin for fat uber-JAR (Requirement 9.1)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658979906
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659010932
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659035131
+      }
+    ],
+    "3. Create package skeleton — directories handler/, service/, repository/, model/, exception/, validator/, util/ under src/main/java/com/example/usersapi/ and mirrored under src/test/java/com/example/usersapi/": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658980028
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659013346
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659035495
+      }
+    ],
+    "4. Create User model — model/User.java with String id, firstName, lastName, email, createdAt; Jackson @JsonProperty; no password field (Requirement 1.6)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658980156
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659040931
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659388448
+      }
+    ],
+    "5. Create CreateUserRequest model — model/CreateUserRequest.java with String firstName, lastName, email, password": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658980241
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659042987
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659389087
+      }
+    ],
+    "6. Create UpdateUserRequest model — model/UpdateUserRequest.java with optional String firstName, lastName, email; no password field (Requirement 3.7)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658980328
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659045037
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659389719
+      }
+    ],
+    "7. Create ErrorDetail model — model/ErrorDetail.java with String field, String issue": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658980481
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659047168
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659389952
+      }
+    ],
+    "8. Create ErrorResponse model — model/ErrorResponse.java with int status, String error, String message": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658980577
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659350092
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659390607
+      }
+    ],
+    "9. Create ValidationErrorResponse model — model/ValidationErrorResponse.java extending ErrorResponse with List<ErrorDetail> details (matches ValidationError OpenAPI schema)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658980719
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659352276
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659391300
+      }
+    ],
+    "10. Create exception hierarchy — ApiException.java (abstract, int status, String error), ValidationException (400 Bad Request, List<ErrorDetail>), ConflictException (409), NotFoundException (404), ForbiddenException (403), UnauthorizedException (401)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658980903
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659394421
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659467778
+      }
+    ],
+    "11. Create JsonMapper — util/JsonMapper.java singleton ObjectMapper; fromJson throws ValidationException(field=body) if null/blank or malformed JSON; toJson throws RuntimeException on failure; FAIL_ON_UNKNOWN_PROPERTIES=false": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658981109
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659396697
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659468334
+      }
+    ],
+    "12. Create ResponseBuilder — util/ResponseBuilder.java static methods: ok(body,requestId)->200, created(body,location,requestId)->201+Location header, noContent(requestId)->204, error(status,error,message,requestId)->ErrorResponse body, validationError(details,requestId)->ValidationErrorResponse body; Content-Type application/json on all body responses; X-Request-Id header when requestId non-null (Requirement 8.3)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658981341
+      },
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796659471096
+      },
+      {
+        "executionId": "207e2d54-ea52-4aa6-8f78-05d6f664edb6",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660007757
+      },
+      {
+        "executionId": "207e2d54-ea52-4aa6-8f78-05d6f664edb6",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660089847
+      }
+    ],
+    "13. Create UserRequestValidator — validator/UserRequestValidator.java (no framework dependency); validateCreate: firstName required 1-100 chars, lastName required 1-100 chars, email RFC 5322, password 8-16 chars pattern ^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()\\-_=+\\[\\]{}|;:,.<>?]).{8,16}$; validateUpdate: at least one field non-null + same constraints; validateUserId: UUID regex ErrorDetail field=userId; all methods collect ALL violations before single throw": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658981626
+      }
+    ],
+    "14. Create UserRepository interface — repository/UserRepository.java with methods createUser(CreateUserRequest), findById(String), existsByEmail(String), updateUser(String,UpdateUserRequest), deleteUser(String)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658982033
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660226859
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660538361
+      }
+    ],
+    "15. Create CognitoUserRepository — repository/CognitoUserRepository.java implementing UserRepository; constructor takes CognitoIdentityProviderClient and reads COGNITO_USER_POOL_ID env var; createUser: UUID as username (not email), AdminCreateUser with email/custom:firstName/custom:lastName, AdminSetUserPassword Permanent=true, findById to return User, map UsernameExistsException/AliasExistsException to ConflictException; findById: AdminGetUser map sub->id custom:firstName->firstName custom:lastName->lastName email->email UserCreateDate->createdAt ISO 8601 TZ offset UserNotFoundException->NotFoundException; existsByEmail: ListUsers with filter; updateUser: non-null fields only never password AdminUpdateUserAttributes; deleteUser: AdminDeleteUser; other CognitoIdentityProviderException: log re-throw RuntimeException": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658982909
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660541437
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660708183
+      }
+    ],
+    "16. Create UserService interface — service/UserService.java with createUser, getUserById, updateUser(userId,request,callerSub,callerGroups), deleteUser(userId,callerSub,callerGroups)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658983547
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660710963
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660745999
+      }
+    ],
+    "17. Create UserServiceImpl — service/UserServiceImpl.java implements UserService via UserRepository constructor injection; createUser delegates let ConflictException propagate; getUserById delegates let NotFoundException propagate; updateUser: (1) assertOwnerOrAdmin, (2) findById, (3) email conflict check if changed, (4) updateUser, (5) findById and return; deleteUser: (1) assertOwnerOrAdmin, (2) findById, (3) deleteUser; private assertOwnerOrAdmin: pass if userId.equals(callerSub) OR callerGroups.contains(\"admin\") else throw ForbiddenException(\"You do not have permission to perform this action on the requested resource.\") (Requirement 12.1-12.3)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658984538
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660713838
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660748023
+      }
+    ],
+    "18. Create CreateUserHandler — handler/CreateUserHandler.java implements RequestHandler<APIGatewayV2HTTPEvent,APIGatewayV2HTTPResponse>; eager constructor init (SnapStart); extract requestId; deserialize body via JsonMapper, validateCreate, createUser, return 201 with Location=API_BASE_URL+/users/+id; map ValidationException->400, ConflictException->409, Exception->500 with log": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658984914
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660751635
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662214205
+      }
+    ],
+    "19. Create GetUserHandler — handler/GetUserHandler.java; extract requestId, extract userId from pathParameters, validateUserId, getUserById, return 200; map ValidationException->400, NotFoundException->404": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658985188
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660754176
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662214633
+      }
+    ],
+    "20. Create UpdateUserHandler — handler/UpdateUserHandler.java; extract requestId, extract/validate userId, extract callerSub from claims.sub, extract callerGroups from cognito:groups claim (parse JSON array string to List<String> default empty), deserialize body, validateUpdate, updateUser, return 200; map ValidationException->400, ForbiddenException->403, NotFoundException->404, ConflictException->409": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658985481
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660756991
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662215743
+      }
+    ],
+    "21. Create DeleteUserHandler — handler/DeleteUserHandler.java; extract requestId, extract/validate userId, extract callerSub and callerGroups (same cognito:groups JSON array parse), deleteUser, return 204; map ValidationException->400, ForbiddenException->403, NotFoundException->404": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658985679
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660759889
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662216929
+      }
+    ],
+    "22. Create template.yaml — users-api/template.yaml; Parameters: CognitoUserPoolId, CognitoUserPoolArn, CognitoUserPoolClientId, CognitoIssuerUrl, StageName(default v1), ApiBaseUrl; Globals.Function: java21 SnapStart PublishedVersions 512MB 30s COGNITO_USER_POOL_ID and API_BASE_URL env vars; UsersHttpApi JWT authorizer Audience=[ClientId] Issuer=IssuerUrl DefaultAuthorizer=CognitoJwtAuthorizer custom 401 body {\"status\":401,\"error\":\"Unauthorized\",\"message\":\"A valid bearer token is required to access this resource.\"}; four IAM roles scoped to CognitoUserPoolArn with AWSLambdaBasicExecutionRole; four Lambda functions CreateUserFunction with Authorizer NONE; Outputs ApiEndpoint UserPoolId (Requirements 9.2, 10.1-10.3)": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658986142
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662833203
+      }
+    ],
+    "23. Create env.json — users-api/env.json with placeholder COGNITO_USER_POOL_ID and API_BASE_URL for all four functions for sam local start-api; add env.json to .gitignore": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658986424
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662835782
+      }
+    ],
+    "24. Unit test UserRequestValidator — src/test/java/com/example/usersapi/validator/UserRequestValidatorTest.java; boundary tests firstName/lastName (null/empty/1/100/101 chars), email format, password (7/8/16/17 chars missing char classes), userId UUID format, UpdateUserRequest all-null, multiple simultaneous violations in one throw": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658986731
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662836767
+      }
+    ],
+    "25. Unit test CognitoUserRepository — src/test/java/com/example/usersapi/repository/CognitoUserRepositoryTest.java; mock CognitoIdentityProviderClient; verify all five methods use UUID as username, correct attribute mapping, all exception translations": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658986924
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662837160
+      }
+    ],
+    "26. Unit test UserServiceImpl — src/test/java/com/example/usersapi/service/UserServiceImplTest.java; mock UserRepository; verify owner/admin auth (ForbiddenException thrown before repository calls), not-found/conflict propagation, email-unchanged skips existsByEmail": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658987280
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662838576
+      }
+    ],
+    "27. Unit test each handler — src/test/java/com/example/usersapi/handler/ CreateUserHandlerTest.java (201+Location+X-Request-Id, 400 null/malformed, 409, 500), GetUserHandlerTest.java (200, 400 bad UUID, 404), UpdateUserHandlerTest.java (200 owner/admin, 403, 404, 409, 400 empty + cognito:groups JSON parse), DeleteUserHandlerTest.java (204 owner/admin, 403, 404); mock UserService; build APIGatewayV2HTTPEvent fixtures": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658987438
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796662838848
+      }
+    ],
+    "28. Set up integration test infrastructure — add Maven profile integration to pom.xml; create samconfig.toml for LocalStack test env (--endpoint-url http://localhost:4566); add docker-compose.yml starting LocalStack with SERVICES=cognito-idp,lambda,apigateway; write README.md documenting setup": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658987582
+      }
+    ],
+    "29. Write integration tests — src/test/java/com/example/usersapi/integration/ CreateUserIT.java, GetUserIT.java, UpdateUserIT.java, DeleteUserIT.java; use REST Assured or HttpClient; cover POST (201/400/409), GET (200/401/404/400), PUT (200/403/401/404/409), DELETE (204/403/401/404); assert Content-Type, Location, X-Request-Id headers; clean up via AdminDeleteUser after each test": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658987724
+      }
+    ],
+    "30. Add OpenAPI contract validation — add swagger-request-validator-restassured dependency; wrap HTTP client in each integration test with validator pointing to docs/openapi.yaml; assert every request/response conforms to spec": [
+      {
+        "executionId": "9c531598-7826-413d-a4dc-236f06a5b08e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796658987894
+      }
+    ],
+    "13. Create UserRequestValidator — validator/UserRequestValidator.java (no framework dependency); validateCreate firstName 1-100 chars, lastName 1-100 chars, email RFC5322, password 8-16 chars with lowercase/uppercase/digit/special (see design.md D4); validateUpdate at least one field non-null; validateUserId UUID format; collect ALL violations before single throw": [
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660155542
+      },
+      {
+        "executionId": "9da1f122-668d-4853-84b0-4c080ed1f37e",
+        "chatSessionId": "sess_8fd1338c-51f7-4688-9232-b69a62a18cd5",
+        "timestamp": 1796660224224
+      }
+    ]
+  }
+}

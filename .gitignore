@@ -1,0 +1,24 @@
+# Build de Maven
+users-api/target/
+
+# SAM
+users-api/.aws-sam/
+users-api/samconfig.toml
+
+# Valores reales de AWS (User Pool, Client ID, endpoint)
+deploy/config.json
+
+# Material del curso (derechos del autor) y certificado personal
+course resources/
+UC-*.jpg
+UC-*.pdf
+
+# Node / Prism / Spectral
+node_modules/
+
+# IDE y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

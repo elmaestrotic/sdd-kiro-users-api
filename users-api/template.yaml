@@ -1,0 +1,213 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Users API - Serverless HTTP API backed by Amazon Cognito
+
+Parameters:
+  CognitoUserPoolId:
+    Type: String
+  CognitoUserPoolArn:
+    Type: String
+  CognitoUserPoolClientId:
+    Type: String
+  CognitoIssuerUrl:
+    Type: String
+    Description: "https://cognito-idp.{region}.amazonaws.com/{userPoolId}"
+  StageName:
+    Type: String
+    Default: v1
+  ApiBaseUrl:
+    Type: String
+    Description: "Base URL for Location header, e.g. https://api.example.com/v1"
+
+Globals:
+  Function:
+    Runtime: java21
+    SnapStart:
+      ApplyOn: PublishedVersions
+    # SnapStart solo actua sobre versiones publicadas: el alias hace que API Gateway invoque la version publicada
+    AutoPublishAlias: live
+    MemorySize: 512
+    Timeout: 30
+    Environment:
+      Variables:
+        COGNITO_USER_POOL_ID: !Ref CognitoUserPoolId
+        API_BASE_URL: !Ref ApiBaseUrl
+
+Resources:
+
+  UsersHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+      Auth:
+        Authorizers:
+          CognitoJwtAuthorizer:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              Audience:
+                - !Ref CognitoUserPoolClientId
+              Issuer: !Ref CognitoIssuerUrl
+        DefaultAuthorizer: CognitoJwtAuthorizer
+
+  # --- IAM Roles ---
+
+  CreateUserFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: CognitoAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cognito-idp:AdminCreateUser
+                  - cognito-idp:AdminSetUserPassword
+                  - cognito-idp:AdminGetUser
+                Resource: !Ref CognitoUserPoolArn
+
+  GetUserFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: CognitoAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cognito-idp:AdminGetUser
+                Resource: !Ref CognitoUserPoolArn
+
+  UpdateUserFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: CognitoAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cognito-idp:AdminGetUser
+                  - cognito-idp:AdminUpdateUserAttributes
+                  - cognito-idp:ListUsers
+                Resource: !Ref CognitoUserPoolArn
+
+  DeleteUserFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: CognitoAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cognito-idp:AdminGetUser
+                  - cognito-idp:AdminDeleteUser
+                Resource: !Ref CognitoUserPoolArn
+
+  # --- Lambda Functions ---
+
+  CreateUserFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: com.example.usersapi.handler.CreateUserHandler::handleRequest
+      CodeUri: .
+      Role: !GetAtt CreateUserFunctionRole.Arn
+      Events:
+        CreateUser:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UsersHttpApi
+            Method: POST
+            Path: /users
+            Auth:
+              Authorizer: NONE
+
+  GetUserFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: com.example.usersapi.handler.GetUserHandler::handleRequest
+      CodeUri: .
+      Role: !GetAtt GetUserFunctionRole.Arn
+      Events:
+        GetUser:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UsersHttpApi
+            Method: GET
+            Path: /users/{userId}
+
+  UpdateUserFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: com.example.usersapi.handler.UpdateUserHandler::handleRequest
+      CodeUri: .
+      Role: !GetAtt UpdateUserFunctionRole.Arn
+      Events:
+        UpdateUser:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UsersHttpApi
+            Method: PUT
+            Path: /users/{userId}
+
+  DeleteUserFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: com.example.usersapi.handler.DeleteUserHandler::handleRequest
+      CodeUri: .
+      Role: !GetAtt DeleteUserFunctionRole.Arn
+      Events:
+        DeleteUser:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UsersHttpApi
+            Method: DELETE
+            Path: /users/{userId}
+
+Outputs:
+  ApiEndpoint:
+    Description: HTTP API endpoint URL
+    Value: !Sub "https://${UsersHttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"
+  UserPoolId:
+    Description: Cognito User Pool ID
+    Value: !Ref CognitoUserPoolId
